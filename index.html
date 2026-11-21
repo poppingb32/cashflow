@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="戴維斯｜生活現金流檢測表：填入每月收支，看被動收入能撐住多少生活費。">
+<title>戴維斯現金流檢測</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Marcellus&family=Noto+Serif+TC:wght@400;600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 1920s Art Deco salon — black lacquer ground, gilt rules, stepped arch portrait; calculator as a ledger of gilt-edged panels; result as a gauge with a "green light". Single dark look on purpose. */
+:root{
+  --ink:#0d0c0a;        /* lacquer black */
+  --panel:#16140f;      /* raised panel */
+  --panel-2:#1e1b14;
+  --gold:#d4af5a;       /* gilt */
+  --gold-hi:#f3dfa2;    /* champagne highlight */
+  --gold-lo:#8a6d2e;    /* aged brass */
+  --cream:#efe6cf;      /* text */
+  --muted:#a89c80;
+  --red:#d9614c; --amber:#e3b341; --green:#4fd08a;
+  --f-display:"Limelight","Marcellus",serif;
+  --f-latin:"Marcellus","Noto Serif TC",serif;
+  --f-head:"Noto Serif TC","Songti TC",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--cream);font-family:var(--f-body);font-size:15px;line-height:1.7;
+  background-image:repeating-linear-gradient(90deg,transparent 0 79px,rgba(212,175,90,.035) 79px 80px);}
+a{color:var(--gold-hi)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gilt{background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 45%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font-family:var(--f-latin);letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+
+/* top bar */
+.top{border-bottom:1px solid var(--gold-lo)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:14px;gap:12px;flex-wrap:wrap}
+.mark{font-family:var(--f-display);font-size:22px;letter-spacing:.08em}
+.handle{font-family:var(--f-latin);color:var(--muted);letter-spacing:.12em;font-size:13px}
+
+/* hero */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:50%;bottom:-40%;width:1400px;height:1400px;transform:translateX(-50%);
+  background:repeating-conic-gradient(from -90deg at 50% 50%,rgba(212,175,90,.10) 0deg 2deg,transparent 2deg 9deg);
+  -webkit-mask:radial-gradient(circle,#000 0 30%,transparent 62%);mask:radial-gradient(circle,#000 0 30%,transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.25fr .9fr;gap:48px;align-items:center;padding-block:56px 64px}
+.hero-copy{min-width:0;display:flex;flex-direction:column;gap:20px}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.15;font-weight:900}
+.hero p.lead{font-size:17px;color:var(--cream);max-width:34em;margin:0}
+.rule{display:flex;align-items:center;gap:12px;color:var(--gold)}
+.rule::before,.rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold))}
+.rule::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.rule span{width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--gold);flex:none}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:600;font-size:16px;letter-spacing:.12em;
+  padding:13px 26px;color:var(--ink);background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));
+  border:none;cursor:pointer;text-decoration:none;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--gold-hi);clip-path:none;border:1px solid var(--gold-lo);font-size:14px;padding:10px 18px}
+.btn.ghost:hover{border-color:var(--gold);background:rgba(212,175,90,.08)}
+.lights{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.lights li{display:flex;gap:10px;align-items:baseline}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px)}
+.dot.r{background:var(--red);box-shadow:0 0 8px var(--red)}.dot.y{background:var(--amber);box-shadow:0 0 8px var(--amber)}.dot.g{background:var(--green);box-shadow:0 0 10px var(--green)}
+.lights b{color:var(--cream);font-weight:500}
+
+/* portrait: stepped deco arch */
+.portrait{justify-self:center;width:100%;max-width:340px;position:relative}
+.arch{position:relative;aspect-ratio:3/4;max-width:100%;border-radius:170px 170px 0 0;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#2a2418,#110f0b 70%);border:1px solid var(--gold)}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;filter:sepia(.18) saturate(.9) contrast(1.05)}
+.arch .mono{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:120px}
+.frame{position:absolute;inset:-12px -12px -12px -12px;border:1px solid var(--gold-lo);border-radius:182px 182px 0 0;pointer-events:none}
+.plinth{height:14px;margin:0 -12px;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo))}
+.plinth2{height:8px;margin:0 8px;background:var(--gold-lo);opacity:.6}
+
+/* about */
+.about{border-block:1px solid var(--gold-lo);background:var(--panel)}
+.about .wrap{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;padding-block:40px}
+.about .name{font-family:var(--f-head);font-size:40px;font-weight:900;line-height:1.1}
+.about .title{font-size:14px;color:var(--muted);letter-spacing:.08em;margin-top:6px}
+.about blockquote{margin:0;font-family:var(--f-head);font-size:20px;line-height:1.7;border-left:1px solid var(--gold);padding-left:24px;min-width:0}
+.about blockquote em{font-style:normal;display:block;font-size:26px;margin-bottom:8px}
+
+/* section head */
+.sec{padding-block:56px 24px}
+.sec-head{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+.sec-head h2{font-size:clamp(24px,3.5vw,32px)}
+.sec-head p{margin:0;color:var(--muted);max-width:42em}
+
+/* reference figure */
+.ref{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:20px 24px;border:1px solid var(--gold-lo);background:var(--panel)}
+.ref .big{font-family:var(--f-latin);font-size:44px;line-height:1}
+.ref p{margin:0;color:var(--muted);font-size:14px;min-width:0}
+
+/* calculator */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.badge{font-size:12px;letter-spacing:.1em;color:var(--ink);background:var(--gold);padding:3px 10px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+fieldset{margin:0;border:1px solid var(--gold-lo);background:var(--panel);padding:20px 22px 22px;min-width:0;position:relative}
+fieldset::before{content:"";position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:1px solid rgba(212,175,90,.14);pointer-events:none}
+legend{font-family:var(--f-head);font-weight:600;font-size:17px;padding:0 10px;color:var(--gold-hi)}
+legend small{font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+.row{display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center;padding-block:5px;border-bottom:1px dotted rgba(212,175,90,.18)}
+.row:last-child{border-bottom:none}
+.row label{font-size:14px;min-width:0}
+.money{display:flex;align-items:center;border-bottom:1px solid var(--gold-lo);background:var(--panel-2)}
+.money span{font-family:var(--f-latin);font-size:11px;color:var(--muted);padding-left:8px}
+.money input{width:100%;min-width:0;background:transparent;border:none;color:var(--cream);font:500 15px var(--f-body);text-align:right;padding:7px 8px;font-variant-numeric:tabular-nums}
+.money input:focus{outline:none}.money:focus-within{border-color:var(--gold-hi)}
+.money input::placeholder{color:#5b5444}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+.span2{grid-column:1/-1}
+
+/* results */
+.result{margin-top:28px;border:1px solid var(--gold);background:var(--panel);position:relative}
+.result-in{display:grid;grid-template-columns:320px 1fr;gap:32px;padding:32px}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.gauge svg{width:100%;max-width:300px;height:auto}
+.gauge .pct{font-family:var(--f-latin);font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.gauge .cap{font-size:13px;color:var(--muted)}
+.verdict{display:flex;gap:12px;align-items:center;margin-top:8px;font-family:var(--f-head);font-size:18px;font-weight:600}
+.lamp{width:18px;height:18px;border-radius:50%;background:#333;flex:none;transition:background .3s,box-shadow .3s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:0;min-width:0;align-content:start}
+.stat{padding:14px 4px;border-bottom:1px solid rgba(212,175,90,.2);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-family:var(--f-latin);font-size:24px;font-variant-numeric:tabular-nums;color:var(--cream)}
+.stat .v.neg{color:var(--red)}.stat .v.pos{color:var(--green)}
+.stat.hl{grid-column:1/-1}.stat.hl .v{font-size:30px}
+.how{margin-top:24px;border-top:1px solid var(--gold-lo);padding:18px 32px 24px}
+.how summary{cursor:pointer;font-family:var(--f-head);color:var(--gold-hi)}
+.how ul{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px}
+
+/* closing */
+.closing{text-align:center;padding-block:64px 40px}
+.closing .wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.closing h2{font-size:clamp(24px,4vw,34px)}
+.closing p{margin:0;color:var(--muted);max-width:32em}
+.contact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.contact code{font-family:var(--f-latin);font-size:20px;color:var(--gold-hi);border:1px solid var(--gold-lo);padding:8px 18px;user-select:all}
+.qr{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.qr img{background:#fff;padding:10px;border:1px solid var(--gold);box-shadow:0 0 0 6px var(--ink),0 0 0 7px var(--gold-lo)}
+@media (max-width:820px){.qr{display:none}}
+footer{border-top:1px solid var(--gold-lo);color:var(--muted);font-size:12px;letter-spacing:.12em}
+footer .wrap{padding-block:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr;gap:36px;padding-block:36px 48px}
+  .portrait{max-width:260px;order:-1}
+  .about .wrap{grid-template-columns:1fr;gap:20px}
+  .calc{grid-template-columns:1fr}
+  .result-in{grid-template-columns:1fr;padding:24px 18px}
+  .how{padding:16px 18px 20px}
+}
+@media (max-width:440px){
+  .row{grid-template-columns:1fr 120px}
+  .stats{grid-template-columns:1fr}
+  .ref{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="mark gilt">DAVIS</div>
+    <div class="handle">資產現金流聰明配置 · 試算</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="eyebrow">Cash-Flow Check · 生活現金流檢測</div>
+      <h1><span class="gilt">下個月沒有薪水</span><br>你家還撐得住嗎？</h1>
+      <p class="lead">只靠股息、租金和其他被動收入，生活費還差多少？把每月收支填進來，看清楚現在的結餘，以及停薪之後的缺口。</p>
+      <div class="rule"><span></span></div>
+      <ul class="lights">
+        <li><i class="dot r"></i><span><b>紅燈</b>　被動收入支應不到支出的 50%，還在用時間換錢</span></li>
+        <li><i class="dot y"></i><span><b>黃燈</b>　支應 50% 到未滿 100%，正走在財務自由的路上</span></li>
+        <li><i class="dot g"></i><span><b>綠燈</b>　支應 100% 以上，恭喜你，財務自由了</span></li>
+      </ul>
+      <div><a class="btn" href="#calculator">開始檢測 ↓</a></div>
+    </div>
+    <div class="portrait">
+      <div class="arch">
+        <img id="photo" src="davis.jpg" alt="戴維斯形象照" onerror="this.remove();document.getElementById('mono').hidden=false">
+        <div class="mono gilt" id="mono" hidden>D</div>
+      </div>
+      <div class="frame"></div>
+      <div class="plinth"></div><div class="plinth2"></div>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">About</div>
+      <div class="name gilt">戴維斯</div>
+      <div class="title">資產配置顧問　@ppo93667</div>
+    </div>
+    <blockquote><em class="gilt">活出自由的人生</em>用 10 年的創業經驗，帶你看清楚資本世界運作的底層邏輯。</blockquote>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="sec" style="padding-bottom:0">
+    <div class="ref">
+      <div class="big gilt">+2.33%</div>
+      <p>2026 年 10 月全國消費者物價指數（CPI）較去年同月上漲 2.33%。物價年年往上走，被動收入也要跟著長大。<br>資料來源：<a href="https://www.stat.gov.tw/News_Content.aspx?n=2668&s=236836" target="_blank" rel="noopener">主計總處｜115 年 10 月物價指數</a></p>
+    </div>
+  </section>
+
+  <section class="sec" id="calculator">
+    <div class="sec-head">
+      <div class="eyebrow">Step 1</div>
+      <h2>填寫家庭每月收支</h2>
+      <p>一律填每月新台幣整數，沒有的項目留空。雙月帳單 ÷ 2，年繳費用 ÷ 12，三餐可用「平均一天餐費 × 30」。</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge" id="sampleBadge">目前顯示的是示例數字</span>
+      <button class="btn ghost" id="btnSample" type="button">帶入示例</button>
+      <button class="btn ghost" id="btnClear" type="button">清空金額</button>
+    </div>
+    <form class="calc" id="form" autocomplete="off"></form>
+
+    <div class="result" id="results">
+      <div class="result-in">
+        <div class="gauge">
+          <div class="eyebrow">Passive Coverage</div>
+          <svg viewBox="0 0 300 170" aria-hidden="true">
+            <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#2a251b" stroke-width="16"/>
+            <path id="arc" d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="url(#gg)" stroke-width="16" pathLength="100" stroke-dasharray="0 100"/>
+            <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#8a6d2e"/><stop offset="1" stop-color="#f3dfa2"/></linearGradient></defs>
+            <line x1="150" y1="30" x2="150" y2="14" stroke="#d4af5a" stroke-width="1.5"/>
+            <text x="150" y="10" fill="#a89c80" font-size="11" text-anchor="middle">50%</text>
+            <line x1="270" y1="150" x2="286" y2="150" stroke="#d4af5a" stroke-width="1.5"/>
+            <text x="280" y="166" fill="#a89c80" font-size="11" text-anchor="middle">100%</text>
+            <text x="22" y="166" fill="#a89c80" font-size="11" text-anchor="middle">0%</text>
+          </svg>
+          <div class="pct gilt" id="pct">—</div>
+          <div class="cap">淨被動收入 ÷ 每月總支出</div>
+          <div class="verdict"><span class="lamp" id="lamp"></span><span id="verdict">等待填寫</span></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="k">每月總收入</span><span class="v" id="o-income">—</span></div>
+          <div class="stat"><span class="k">每月總支出</span><span class="v" id="o-expense">—</span></div>
+          <div class="stat"><span class="k">目前每月結餘</span><span class="v" id="o-balance">—</span></div>
+          <div class="stat"><span class="k">停薪後每月結餘</span><span class="v" id="o-after">—</span></div>
+          <div class="stat"><span class="k">每月淨被動收入</span><span class="v" id="o-passive">—</span></div>
+          <div class="stat"><span class="k">被動收入覆蓋率</span><span class="v" id="o-cov">—</span></div>
+          <div class="stat hl"><span class="k">只靠被動收入，每月還差</span><span class="v" id="o-gap">—</span></div>
+        </div>
+      </div>
+      <details class="how">
+        <summary>這些數字怎麼算？</summary>
+        <ul>
+          <li>淨被動收入＝股息、房租、利息等被動收入，扣掉出租物件的成本。</li>
+          <li>每月總收入＝工作與其他收入＋淨被動收入。</li>
+          <li>停薪後結餘＝總收入扣掉薪資和獎金後，再減去總支出；接案與其他收入保留。</li>
+          <li>只靠被動收入的缺口＝總支出減去淨被動收入，不算任何工作收入（包含接案）。</li>
+          <li>燈號以「淨被動收入 ÷ 總支出」判斷，50% 與 100% 的門檻是本工具自訂。淨被動收入為負時覆蓋率顯示 0%，但虧損仍計入結餘與缺口。</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<section class="closing">
+  <div class="wrap">
+    <div class="rule" style="width:min(320px,100%)"><span></span></div>
+    <h2>想和<span class="gilt">戴維斯</span>一起看結果？</h2>
+    <p>先截圖，再到官方 LINE 聊聊你想改善的收支項目。所有金額只在你的瀏覽器裡試算，不會傳到任何地方。</p>
+    <a class="btn" href="https://lin.ee/yJ1L8m2" target="_blank" rel="noopener">加入官方 LINE 諮詢 ↗</a>
+    <div class="qr"><img src="line-qr.png" alt="戴維斯官方 LINE QR code" width="150" height="150"><span>用電腦看的話，拿手機掃這裡</span></div>
+    <div class="contact"><code id="handle">@ppo93667</code><button class="btn ghost" id="copy" type="button">複製帳號</button></div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>戴維斯 · 資產現金流聰明配置</span><span>僅供試算參考，不構成投資建議</span></div></footer>
+
+<script>
+const GROUPS=[
+ {t:"工作與其他收入",s:"停薪後會消失的部分",f:[["salary","每月實領薪資"],["bonus","年終／獎金月平均"],["freelance","接案／兼職淨收入"],["otherInc","其他收入（補助、扶養款等）"]]},
+ {t:"被動收入",s:"不用上班也會進來的錢",f:[["div","股票／ETF 現金股息、配息"],["rent","房租實收月平均"],["rentCost","出租物件成本月平均"],["interest","存款／債券利息"],["otherPassive","其他被動現金收入"]],
+  n:"出租成本包含出租物件的貸款月付、稅、修繕與管理等，這裡填過就不要再填進家庭支出。"},
+ {t:"居住與帳單",f:[["housing","自住房租／房貸"],["mgmt","管理費／居家維修"],["water","水費"],["power","電費"],["gas","瓦斯費"],["phone","手機電信費"],["net","家用網路／有線電視"]]},
+ {t:"三餐與日常",f:[["breakfast","早餐"],["lunch","午餐"],["dinner","晚餐"],["grocery","食材／生鮮採買"],["snack","飲料／點心"],["daily","日用品／衣物"],["leisure","休閒／訂閱／旅遊"]]},
+ {t:"交通、照顧與還款",wide:true,f:[["transport","交通／油資／停車／保養"],["medical","醫療／藥品／保健"],["insurance","保費"],["edu","托育／教育／才藝"],["care","孝親／照顧／寵物"],["loan","車貸／信貸／信用卡還款"],["tax","家庭稅金月平均"],["otherExp","其他支出／年度費用"]],
+  n:"刷卡消費按原本的項目填一次就好，信用卡欄只填另外要還的分期或循環款。"}
+];
+const INCOME=["salary","bonus","freelance","otherInc"],PASSIVE=["div","rent","interest","otherPassive"];
+const EXP=GROUPS.slice(2).flatMap(g=>g.f.map(x=>x[0]));
+const SAMPLE={salary:62000,bonus:8000,freelance:6000,div:9000,rent:18000,rentCost:7500,interest:800,
+ housing:22000,mgmt:2500,water:400,power:1600,gas:500,phone:1200,net:800,breakfast:2400,lunch:4500,dinner:6000,
+ grocery:6000,snack:1800,daily:3500,leisure:4000,transport:4500,medical:1500,insurance:4500,edu:6000,care:5000,loan:3000,tax:1200,otherExp:2000};
+
+const form=document.getElementById('form');
+form.innerHTML=GROUPS.map(g=>`<fieldset class="${g.wide?'span2':''}"><legend>${g.t}${g.s?`<small>${g.s}</small>`:''}</legend>
+ ${g.f.map(([id,l])=>`<div class="row"><label for="f-${id}">${l}</label><div class="money"><span>NT$</span><input id="f-${id}" data-k="${id}" inputmode="numeric" placeholder="0"></div></div>`).join('')}
+ ${g.n?`<p class="note">${g.n}</p>`:''}</fieldset>`).join('');
+const inputs=[...form.querySelectorAll('input')];
+const fmt=n=>(n<0?'−':'')+'NT$ '+Math.abs(Math.round(n)).toLocaleString('zh-TW');
+const num=v=>{const n=parseInt(String(v).replace(/[^\d-]/g,''),10);return isNaN(n)?0:n};
+const val={};
+
+function calc(){
+  inputs.forEach(i=>val[i.dataset.k]=num(i.value));
+  const sum=a=>a.reduce((s,k)=>s+(val[k]||0),0);
+  const work=sum(INCOME), netP=sum(PASSIVE)-val.rentCost, exp=sum(EXP);
+  const income=work+netP, bal=income-exp, after=income-val.salary-val.bonus-exp, gap=exp-netP;
+  const any=inputs.some(i=>i.value.trim()!=='');
+  const set=(id,n,signed)=>{const e=document.getElementById(id);e.textContent=any?fmt(n):'—';e.className='v'+(any&&signed?(n<0?' neg':' pos'):'')};
+  set('o-income',income);set('o-expense',exp);set('o-balance',bal,1);set('o-after',after,1);set('o-passive',netP,1);
+  const g=document.getElementById('o-gap');
+  if(!any){g.textContent='—';g.className='v'}
+  else if(gap>0){g.textContent=fmt(gap);g.className='v neg'}
+  else{g.textContent='不差，還多 '+fmt(-gap);g.className='v pos'}
+  const cov=exp>0?Math.max(0,netP)/exp:0, pct=Math.round(cov*100);
+  document.getElementById('o-cov').textContent=any&&exp>0?pct+'%':'—';
+  document.getElementById('pct').textContent=any&&exp>0?pct+'%':'—';
+  document.getElementById('arc').setAttribute('stroke-dasharray',`${Math.min(cov,1)*100} 100`);
+  const lamp=document.getElementById('lamp'),vd=document.getElementById('verdict');
+  let c='#333',t='等待填寫';
+  if(any&&exp>0){
+    if(cov>=1){c='var(--green)';t='綠燈・恭喜你，財務自由了'}
+    else if(cov>=.5){c='var(--amber)';t='黃燈・正在往財務自由的路上'}
+    else{c='var(--red)';t='紅燈・還在高度用時間換錢'}
+  } else if(any){t='請先填入每月支出'}
+  lamp.style.background=c;lamp.style.boxShadow=c==='#333'?'none':`0 0 14px ${c}`;vd.textContent=t;
+}
+function fill(o){inputs.forEach(i=>{const v=o[i.dataset.k];i.value=v?v.toLocaleString('zh-TW'):''});calc()}
+form.addEventListener('input',e=>{document.getElementById('sampleBadge').hidden=true;calc()});
+form.addEventListener('focusout',e=>{if(e.target.matches('input')){const n=num(e.target.value);e.target.value=n?n.toLocaleString('zh-TW'):''}});
+form.addEventListener('submit',e=>e.preventDefault());
+document.getElementById('btnSample').onclick=()=>{fill(SAMPLE);document.getElementById('sampleBadge').hidden=false};
+document.getElementById('btnClear').onclick=()=>{fill({});document.getElementById('sampleBadge').hidden=true};
+document.getElementById('copy').onclick=async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText('@ppo93667');b.textContent='已複製'}
+  catch{const r=document.createRange();r.selectNodeContents(document.getElementById('handle'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已選取，請按複製'}
+  setTimeout(()=>b.textContent='複製帳號',2000);
+};
+fill(SAMPLE);
+</script>
+
+</body>
+</html>
