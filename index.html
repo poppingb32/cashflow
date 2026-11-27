@@ -107,7 +107,15 @@ legend{font-family:var(--f-head);font-weight:600;font-size:17px;padding:0 10px;c
 legend small{font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 .row{display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center;padding-block:5px;border-bottom:1px dotted rgba(212,175,90,.18)}
 .row:last-child{border-bottom:none}
-.row label{font-size:14px;min-width:0}
+.row label{font-size:14px;min-width:0;line-height:1.45}
+.hint{display:block;font-size:12px;color:var(--muted)}
+.row{grid-template-columns:1fr 170px}
+.cell{display:flex;flex-direction:column;gap:2px;min-width:0}
+.unit{font-weight:400;font-size:12px;color:var(--muted);padding-right:8px;white-space:nowrap}
+.unit.yr{color:var(--gold-hi);font-weight:700}
+.conv{font-size:11.5px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums;min-height:0}
+.conv.neg{color:var(--red)}
+@media (max-width:440px){.row{grid-template-columns:1fr 140px}}
 .money{display:flex;align-items:center;border-bottom:1px solid var(--gold-lo);background:var(--panel-2)}
 .money span{font-family:var(--f-latin);font-size:11px;color:var(--muted);padding-left:8px}
 .money input{width:100%;min-width:0;background:transparent;border:none;color:var(--cream);font:500 15px var(--f-body);text-align:right;padding:7px 8px;font-variant-numeric:tabular-nums}
@@ -157,7 +165,7 @@ footer .wrap{padding-block:18px;display:flex;justify-content:space-between;gap:1
   .how{padding:16px 18px 20px}
 }
 @media (max-width:440px){
-  .row{grid-template-columns:1fr 120px}
+  .row{grid-template-columns:1fr 140px}
   .stats{grid-template-columns:1fr}
   .ref{grid-template-columns:1fr}
 }
@@ -222,10 +230,10 @@ footer .wrap{padding-block:18px;display:flex;justify-content:space-between;gap:1
     <div class="sec-head">
       <div class="eyebrow">Step 1</div>
       <h2>填寫家庭每月收支</h2>
-      <p>一律填每月新台幣整數，沒有的項目留空。雙月帳單 ÷ 2，年繳費用 ÷ 12，三餐可用「平均一天餐費 × 30」。</p>
+      <p>算的是你個人的收支。沒有的項目留空。金色「／年」的欄位填一整年的總額，網頁會自動換算成每月；其他欄位填每月金額，雙月帳單 ÷ 2，伙食可用「平均一天餐費 × 30」。</p>
     </div>
     <div class="toolbar">
-      <span class="badge" id="sampleBadge">目前顯示的是示例數字</span>
+      <span class="badge" id="sampleBadge">示例：一人美業工作室老闆，35 歲，租屋</span>
       <button class="btn ghost" id="btnSample" type="button">帶入示例</button>
       <button class="btn ghost" id="btnClear" type="button">清空金額</button>
     </div>
@@ -262,10 +270,11 @@ footer .wrap{padding-block:18px;display:flex;justify-content:space-between;gap:1
       <details class="how">
         <summary>這些數字怎麼算？</summary>
         <ul>
-          <li>淨被動收入＝股息、房租、利息等被動收入，扣掉出租物件的成本。</li>
+          <li>淨被動收入＝配息、其他投資收益、房租收入（已扣出租成本）、利息與年金給付的加總。</li>
+          <li>標「／年」的欄位一律 ÷ 12 換算成每月；事業收入＝(年度淨利 − 每月薪資 × 12) ÷ 12。</li>
           <li>每月總收入＝工作與其他收入＋淨被動收入。</li>
-          <li>停薪後結餘＝總收入扣掉薪資和獎金後，再減去總支出；接案與其他收入保留。</li>
-          <li>只靠被動收入的缺口＝總支出減去淨被動收入，不算任何工作收入（包含接案）。</li>
+          <li>停薪後結餘＝總收入扣掉薪資、事業收入和年終獎金後，再減去總支出；補助款保留。</li>
+          <li>只靠被動收入的缺口＝總支出減去淨被動收入，不算任何工作收入和補助款。</li>
           <li>燈號以「淨被動收入 ÷ 總支出」判斷，50% 與 100% 的門檻是本工具自訂。淨被動收入為負時覆蓋率顯示 0%，但虧損仍計入結餘與缺口。</li>
         </ul>
       </details>
@@ -288,23 +297,50 @@ footer .wrap{padding-block:18px;display:flex;justify-content:space-between;gap:1
 
 <script>
 const GROUPS=[
- {t:"工作與其他收入",s:"停薪後會消失的部分",f:[["salary","每月實領薪資"],["bonus","年終／獎金月平均"],["freelance","接案／兼職淨收入"],["otherInc","其他收入（補助、扶養款等）"]]},
- {t:"被動收入",s:"不用上班也會進來的錢",f:[["div","股票／ETF 現金股息、配息"],["rent","房租實收月平均"],["rentCost","出租物件成本月平均"],["interest","存款／債券利息"],["otherPassive","其他被動現金收入"]],
-  n:"出租成本包含出租物件的貸款月付、稅、修繕與管理等，這裡填過就不要再填進家庭支出。"},
- {t:"居住與帳單",f:[["housing","自住房租／房貸"],["mgmt","管理費／居家維修"],["water","水費"],["power","電費"],["gas","瓦斯費"],["phone","手機電信費"],["net","家用網路／有線電視"]]},
- {t:"三餐與日常",f:[["breakfast","早餐"],["lunch","午餐"],["dinner","晚餐"],["grocery","食材／生鮮採買"],["snack","飲料／點心"],["daily","日用品／衣物"],["leisure","休閒／訂閱／旅遊"]]},
- {t:"交通、照顧與還款",wide:true,f:[["transport","交通／油資／停車／保養"],["medical","醫療／藥品／保健"],["insurance","保費"],["edu","托育／教育／才藝"],["care","孝親／照顧／寵物"],["loan","車貸／信貸／信用卡還款"],["tax","家庭稅金月平均"],["otherExp","其他支出／年度費用"]],
+ {t:"工作與其他收入",s:"停止工作或條件改變就會消失",f:[
+   ["salary","每月實領薪資","獨資老闆可填基本工資 29,500"],
+   ["business","事業年度稅後淨利","填一整年的淨利，網頁會自動扣掉你的年薪","y"],
+   ["bonus","年終／獎金","一年加總","y"],
+   ["subsidy","補助款","租屋補助、育兒津貼等"]],
+  n:"事業收入範例：美業工作室一年淨利 876,000，薪資填 29,500，網頁會自動算 (876,000 − 354,000) ÷ 12 ＝ 每月 43,500。已報公司帳（統編）的油錢、停車費等，下面的個人支出就不用再算。"},
+ {t:"被動收入",s:"不用工作也會進來的錢",f:[
+   ["div","股票／ETF 配息","一年配幾次都加總，填實際入帳金額","y"],
+   ["otherInv","其他投資收益","例如投資朋友的事業，一年加總","y"],
+   ["rent","房租收入","扣掉出租房的貸款、稅、修繕等成本"],
+   ["interest","利息、儲蓄險或年金給付","一年加總","y"]]},
+ {t:"居住與帳單",f:[
+   ["housing","自住房租"],
+   ["mortgage","房貸"],
+   ["mgmt","管理費"],
+   ["utility","水電瓦斯","雙月帳單 ÷ 2"],
+   ["phone","電信與網路"]]},
+ {t:"三餐與日常",s:"建議養成記帳習慣，多用載具",f:[
+   ["food","伙食","早午晚餐、飲料點心、食材採買"],
+   ["daily","日用品、衣物、禮物、紅白包"],
+   ["subs","各種訂閱","Netflix、Spotify 等"],
+   ["annual","年度大額支出","課程、旅遊、機票住宿等，一年加總","y"]]},
+ {t:"交通、照顧與還款",wide:true,f:[
+   ["transport","交通","油錢、停車、保養、汽車保險；已報公司帳的不用算"],
+   ["medical","醫療、保健、醫美"],
+   ["insurance","保費","一年加總","y"],
+   ["labor","勞健保自付額","薪水已經先扣掉的不用重複算"],
+   ["parents","孝親費"],
+   ["kids","子女托育、教育、才藝"],
+   ["pets","寵物"],
+   ["loan","車貸、信貸、信用卡分期"],
+   ["tax","各種稅","綜所稅、房屋稅、地價稅、牌照稅、燃料稅，一年加總","y"]],
   n:"刷卡消費按原本的項目填一次就好，信用卡欄只填另外要還的分期或循環款。"}
 ];
-const INCOME=["salary","bonus","freelance","otherInc"],PASSIVE=["div","rent","interest","otherPassive"];
+const STOP=["salary","business","bonus"],INCOME=["salary","business","bonus","subsidy"],PASSIVE=["div","otherInv","rent","interest"];
 const EXP=GROUPS.slice(2).flatMap(g=>g.f.map(x=>x[0]));
-const SAMPLE={salary:62000,bonus:8000,freelance:6000,div:9000,rent:18000,rentCost:7500,interest:800,
- housing:22000,mgmt:2500,water:400,power:1600,gas:500,phone:1200,net:800,breakfast:2400,lunch:4500,dinner:6000,
- grocery:6000,snack:1800,daily:3500,leisure:4000,transport:4500,medical:1500,insurance:4500,edu:6000,care:5000,loan:3000,tax:1200,otherExp:2000};
+const YEARLY=new Set(GROUPS.flatMap(g=>g.f.filter(x=>x[3]==='y').map(x=>x[0])));
+const SAMPLE={salary:29500,business:876000,div:36000,interest:3600,
+ housing:15000,utility:2000,phone:1300,food:12000,daily:4000,subs:600,annual:60000,
+ transport:3000,medical:3000,insurance:42000,labor:2500,parents:6000,pets:1500,loan:5000,tax:14400};
 
 const form=document.getElementById('form');
 form.innerHTML=GROUPS.map(g=>`<fieldset class="${g.wide?'span2':''}"><legend>${g.t}${g.s?`<small>${g.s}</small>`:''}</legend>
- ${g.f.map(([id,l])=>`<div class="row"><label for="f-${id}">${l}</label><div class="money"><span>NT$</span><input id="f-${id}" data-k="${id}" inputmode="numeric" placeholder="0"></div></div>`).join('')}
+ ${g.f.map(([id,l,h,u])=>`<div class="row"><label for="f-${id}">${l}${h?`<small class="hint">${h}</small>`:''}</label><div class="cell"><div class="money"><span>NT$</span><input id="f-${id}" data-k="${id}" inputmode="numeric" placeholder="0"><b class="unit${u?' yr':''}">${u?'／年':'／月'}</b></div>${u?`<small class="conv" id="c-${id}"></small>`:''}</div></div>`).join('')}
  ${g.n?`<p class="note">${g.n}</p>`:''}</fieldset>`).join('');
 const inputs=[...form.querySelectorAll('input')];
 const fmt=n=>(n<0?'−':'')+'NT$ '+Math.abs(Math.round(n)).toLocaleString('zh-TW');
@@ -312,10 +348,17 @@ const num=v=>{const n=parseInt(String(v).replace(/[^\d-]/g,''),10);return isNaN(
 const val={};
 
 function calc(){
-  inputs.forEach(i=>val[i.dataset.k]=num(i.value));
+  const raw={};
+  inputs.forEach(i=>raw[i.dataset.k]=num(i.value));
+  for(const k in raw) val[k]=YEARLY.has(k)?raw[k]/12:raw[k];
+  val.business=raw.business?(raw.business-raw.salary*12)/12:0;
+  YEARLY.forEach(k=>{const c=document.getElementById('c-'+k);if(!c)return;
+    if(!raw[k]){c.textContent='';return}
+    c.textContent=(k==='business'?'扣掉年薪後＝每月 ':'＝每月 ')+fmt(val[k]);
+    c.classList.toggle('neg',val[k]<0)});
   const sum=a=>a.reduce((s,k)=>s+(val[k]||0),0);
-  const work=sum(INCOME), netP=sum(PASSIVE)-val.rentCost, exp=sum(EXP);
-  const income=work+netP, bal=income-exp, after=income-val.salary-val.bonus-exp, gap=exp-netP;
+  const work=sum(INCOME), netP=sum(PASSIVE), exp=sum(EXP);
+  const income=work+netP, bal=income-exp, after=income-sum(STOP)-exp, gap=exp-netP;
   const any=inputs.some(i=>i.value.trim()!=='');
   const set=(id,n,signed)=>{const e=document.getElementById(id);e.textContent=any?fmt(n):'—';e.className='v'+(any&&signed?(n<0?' neg':' pos'):'')};
   set('o-income',income);set('o-expense',exp);set('o-balance',bal,1);set('o-after',after,1);set('o-passive',netP,1);
