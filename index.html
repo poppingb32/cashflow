@@ -113,7 +113,7 @@ legend small{font-family:var(--f-body);font-weight:400;font-size:12px;color:var(
 .cell{display:flex;flex-direction:column;gap:2px;min-width:0}
 .unit{font-weight:400;font-size:12px;color:var(--muted);padding-right:8px;white-space:nowrap}
 .unit.yr{color:var(--gold-hi);font-weight:700}
-.conv{font-size:11.5px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums;min-height:0}
+.conv{white-space:pre-line;line-height:1.5;font-size:11.5px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums;min-height:0}
 .conv.neg{color:var(--red)}
 @media (max-width:440px){.row{grid-template-columns:1fr 140px}}
 .money{display:flex;align-items:center;border-bottom:1px solid var(--gold-lo);background:var(--panel-2)}
@@ -271,7 +271,7 @@ footer .wrap{padding-block:18px;display:flex;justify-content:space-between;gap:1
         <summary>這些數字怎麼算？</summary>
         <ul>
           <li>淨被動收入＝配息、其他投資收益、房租收入（已扣出租成本）、利息與年金給付的加總。</li>
-          <li>標「／年」的欄位一律 ÷ 12 換算成每月；事業收入＝(年度淨利 − 每月薪資 × 12) ÷ 12。</li>
+          <li>標「／年」的欄位一律 ÷ 12 換算成每月；事業淨利填的是已經扣掉你自己薪水後的金額，所以薪資和事業收入直接相加，薪水不會算兩次。</li>
           <li>每月總收入＝工作與其他收入＋淨被動收入。</li>
           <li>停薪後結餘＝總收入扣掉薪資、事業收入和年終獎金後，再減去總支出；補助款保留。</li>
           <li>只靠被動收入的缺口＝總支出減去淨被動收入，不算任何工作收入和補助款。</li>
@@ -299,10 +299,10 @@ footer .wrap{padding-block:18px;display:flex;justify-content:space-between;gap:1
 const GROUPS=[
  {t:"工作與其他收入",s:"停止工作或條件改變就會消失",f:[
    ["salary","每月實領薪資","獨資老闆可填基本工資 29,500"],
-   ["business","事業年度稅後淨利","填一整年的淨利，網頁會自動扣掉你的年薪","y"],
+   ["business","事業淨利（已扣你的薪水）","公司一年稅後淨利，扣掉你每月領的薪水後剩下的部分","y"],
    ["bonus","年終／獎金","一年加總","y"],
    ["subsidy","補助款","租屋補助、育兒津貼等"]],
-  n:"事業收入範例：美業工作室一年淨利 876,000，薪資填 29,500，網頁會自動算 (876,000 − 354,000) ÷ 12 ＝ 每月 43,500。已報公司帳（統編）的油錢、停車費等，下面的個人支出就不用再算。"},
+  n:"例：你每月從公司領薪水 1 萬，公司一年扣完你的薪水後，還剩稅後淨利 12 萬。<br>薪資欄填 <b>10,000</b>，事業淨利填 <b>120,000</b>。<br>網頁會算成：薪水 1 萬 ＋ 事業收入 1 萬 ＝ 每月工作收入 2 萬。<br>如果你的淨利還沒扣掉自己的薪水，請先扣掉再填，不然薪水會算兩次。已報公司帳（統編）的油錢、停車費等，下面的個人支出就不用再算。"},
  {t:"被動收入",s:"不用工作也會進來的錢",f:[
    ["div","股票／ETF 配息","一年配幾次都加總，填實際入帳金額","y"],
    ["otherInv","其他投資收益","例如投資朋友的事業，一年加總","y"],
@@ -334,7 +334,7 @@ const GROUPS=[
 const STOP=["salary","business","bonus"],INCOME=["salary","business","bonus","subsidy"],PASSIVE=["div","otherInv","rent","interest"];
 const EXP=GROUPS.slice(2).flatMap(g=>g.f.map(x=>x[0]));
 const YEARLY=new Set(GROUPS.flatMap(g=>g.f.filter(x=>x[3]==='y').map(x=>x[0])));
-const SAMPLE={salary:29500,business:876000,div:36000,interest:3600,
+const SAMPLE={salary:29500,business:522000,div:36000,interest:3600,
  housing:15000,utility:2000,phone:1300,food:12000,daily:4000,subs:600,annual:60000,
  transport:3000,medical:3000,insurance:42000,labor:2500,parents:6000,pets:1500,loan:5000,tax:14400};
 
@@ -351,10 +351,9 @@ function calc(){
   const raw={};
   inputs.forEach(i=>raw[i.dataset.k]=num(i.value));
   for(const k in raw) val[k]=YEARLY.has(k)?raw[k]/12:raw[k];
-  val.business=raw.business?(raw.business-raw.salary*12)/12:0;
   YEARLY.forEach(k=>{const c=document.getElementById('c-'+k);if(!c)return;
     if(!raw[k]){c.textContent='';return}
-    c.textContent=(k==='business'?'扣掉年薪後＝每月 ':'＝每月 ')+fmt(val[k]);
+    c.textContent='＝每月 '+fmt(val[k])+(k==='business'?'\n薪資＋事業收入＝每月工作收入 '+fmt(val.salary+val.business):'');
     c.classList.toggle('neg',val[k]<0)});
   const sum=a=>a.reduce((s,k)=>s+(val[k]||0),0);
   const work=sum(INCOME), netP=sum(PASSIVE), exp=sum(EXP);
